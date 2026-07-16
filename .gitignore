@@ -7,3 +7,5 @@ coverage/
 !.env.example
 *.tsbuildinfo
 data/generated/
+.vercel
+supabase/.temp/

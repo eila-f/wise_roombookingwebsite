@@ -1,14 +1,16 @@
 import importedRooms from "@/data/sop-rooms.json";
-import type { Room } from "@/lib/types";
+import type { Room, RoomPhoto } from "@/lib/types";
 
 export const seedRooms = importedRooms as Room[];
 
-export function roomPhotoUrl(room: Room): string | null {
-  const orderedUpload = room.photos
-    ?.filter((photo) => photo.url)
-    .sort((first, second) => first.sortOrder - second.sortOrder)[0];
+export function primaryRoomPhoto(room: Room): RoomPhoto | null {
+  return [...(room.photos ?? [])]
+    .filter((photo) => photo.url)
+    .sort((first, second) => first.sortOrder - second.sortOrder)[0] ?? null;
+}
 
-  return orderedUpload?.url ?? room.sourcePhotoUrl ?? null;
+export function roomPhotoUrl(room: Room): string | null {
+  return primaryRoomPhoto(room)?.url ?? room.sourcePhotoUrl ?? null;
 }
 
 export function recommendRooms(rooms: Room[], attendees: number): Room[] {

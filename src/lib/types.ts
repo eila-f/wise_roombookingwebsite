@@ -18,7 +18,7 @@ export type BookingStatus =
   | "declined";
 
 export type RoomPhoto = {
-  id?: string;
+  id: string;
   kind: "external" | "upload";
   url: string;
   storagePath?: string | null;
@@ -26,8 +26,13 @@ export type RoomPhoto = {
   sortOrder: number;
 };
 
+export type RoomTag = {
+  id: string;
+  name: string;
+  color: string;
+};
+
 export type Room = {
-  id?: string;
   code: string;
   building: string;
   displayName: string;
@@ -37,7 +42,7 @@ export type Room = {
   detailsUrl?: string | null;
   sourcePhotoUrl?: string | null;
   photos?: RoomPhoto[];
-  tags?: string[];
+  tags?: RoomTag[];
   isActive: boolean;
 };
 

@@ -22,7 +22,7 @@ export function RoomSelector({ label, description, rooms, attendees, value, onCh
     const query = search.trim().toLowerCase();
     return rooms
       .filter((room) => room.isActive)
-      .filter((room) => !query || `${room.displayName} ${room.building} ${room.roomType}`.toLowerCase().includes(query));
+      .filter((room) => !query || `${room.displayName} ${room.building} ${room.roomType} ${(room.tags ?? []).map((tag) => tag.name).join(" ")}`.toLowerCase().includes(query));
   }, [rooms, search]);
   const suggestions = useMemo(() => recommendRooms(rooms, attendees).slice(0, 4), [rooms, attendees]);
 
@@ -40,6 +40,13 @@ export function RoomSelector({ label, description, rooms, attendees, value, onCh
                 <p>{selectedRoom.building}</p>
                 <span className="pill">{selectedRoom.capacity ? `${selectedRoom.capacity} seats` : "Capacity to confirm"}</span>
                 <span className="pill pill--subtle">{sourceLabel(selectedRoom.bookingSource)}</span>
+                {!!selectedRoom.tags?.length && (
+                  <div className="room-tags" aria-label="Room suitability tags">
+                    {selectedRoom.tags.map((tag) => (
+                      <span className="room-tag" key={tag.id} style={{ borderColor: tag.color }}>{tag.name}</span>
+                    ))}
+                  </div>
+                )}
                 {selectedRoom.capacity !== null && selectedRoom.capacity < attendees && (
                   <p className="warning">This room is smaller than the expected attendance.</p>
                 )}
@@ -113,6 +120,7 @@ export function RoomSelector({ label, description, rooms, attendees, value, onCh
                   <strong>{room.displayName}</strong>
                   <span>{room.building}</span>
                   <small>{room.capacity ? `${room.capacity} seats` : "Capacity to confirm"} · {room.roomType}</small>
+                  {!!room.tags?.length && <small>{room.tags.map((tag) => tag.name).join(" · ")}</small>}
                 </button>
               ))}
             </div>

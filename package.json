@@ -10,16 +10,13 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
-    "import:rooms": "python3 scripts/extract_sop_rooms.py",
-    "seed:catalog": "node --env-file=.env.local scripts/seed-catalog.mjs"
+    "import:rooms": "python3 scripts/extract_sop_rooms.py"
   },
   "dependencies": {
-    "@supabase/ssr": "^0.12.0",
     "@supabase/supabase-js": "^2.108.2",
     "next": "^15.2.4",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
-    "resend": "^4.1.2",
     "zod": "^3.24.2"
   },
   "devDependencies": {

@@ -1,8 +1,0 @@
-{
-  "crons": [
-    {
-      "path": "/api/cron/anonymize",
-      "schedule": "0 5 1 9 *"
-    }
-  ]
-}

@@ -2,12 +2,13 @@
 
 import { useEffect, useState } from "react";
 
-import { roomPhotoUrl } from "@/lib/catalog";
+import { primaryRoomPhoto, roomPhotoUrl } from "@/lib/catalog";
 import type { Room } from "@/lib/types";
 
 export function RoomImage({ room, compact = false }: { room: Room; compact?: boolean }) {
   const [failed, setFailed] = useState(false);
   const photoUrl = roomPhotoUrl(room);
+  const photo = primaryRoomPhoto(room);
 
   useEffect(() => {
     setFailed(false);
@@ -21,7 +22,7 @@ export function RoomImage({ room, compact = false }: { room: Room; compact?: boo
     <img
       className={`room-image ${compact ? "room-image--compact" : ""}`}
       src={photoUrl}
-      alt={`${room.displayName} room view`}
+      alt={photo?.altText ?? `${room.displayName} room view`}
       onError={() => setFailed(true)}
     />
   );

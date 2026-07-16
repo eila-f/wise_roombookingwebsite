@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useEffect, useMemo, useState } from "react";
+import { FormEvent, useMemo, useState } from "react";
 
 import { calculateAvEstimate, formatAvEstimate, getUrgencyReasons } from "@/lib/booking-rules";
 import { findRoomByCode } from "@/lib/catalog";
@@ -25,10 +25,9 @@ const initialInput: BookingRequestInput = {
   alternatives: [],
 };
 
-type SubmissionResult = { reference: string; isUrgent: boolean; urgencyReasons: string[]; avEstimate: string | null; receiptEmailSent: boolean };
+type SubmissionResult = { reference: string; isUrgent: boolean; urgencyReasons: string[]; avEstimate: string | null; coordinatorAlertSent: boolean };
 
 export function BookingForm({ initialRooms }: { initialRooms: Room[] }) {
-  const [rooms, setRooms] = useState(initialRooms);
   const [input, setInput] = useState<BookingRequestInput>(initialInput);
   const [attendeeText, setAttendeeText] = useState("1");
   const [submitting, setSubmitting] = useState(false);
@@ -37,20 +36,9 @@ export function BookingForm({ initialRooms }: { initialRooms: Room[] }) {
   const attendeeCount = Number(attendeeText);
   const suggestedAttendeeCount = Number.isInteger(attendeeCount) && attendeeCount > 0 ? attendeeCount : 1;
 
-  useEffect(() => {
-    fetch("/api/rooms")
-      .then((response) => (response.ok ? response.json() : null))
-      .then((response) => {
-        if (response?.rooms?.length) {
-          setRooms(response.rooms);
-        }
-      })
-      .catch(() => undefined);
-  }, []);
-
   const selectedRooms = useMemo(
-    () => [input.primaryChoice, ...input.alternatives].map((choice) => findRoomByCode(rooms, choice.roomCode)),
-    [input.alternatives, input.primaryChoice, rooms],
+    () => [input.primaryChoice, ...input.alternatives].map((choice) => findRoomByCode(initialRooms, choice.roomCode)),
+    [input.alternatives, input.primaryChoice, initialRooms],
   );
   const urgencyReasons = useMemo(() => {
     if (!input.eventDate || !input.startTime || !input.endTime) {
@@ -105,7 +93,7 @@ export function BookingForm({ initialRooms }: { initialRooms: Room[] }) {
       <section className="confirmation-card" aria-live="polite">
         <p className="eyebrow">Request received</p>
         <h2>{submitted.reference}</h2>
-        <p>{submitted.receiptEmailSent ? `We emailed a receipt to ${input.email}.` : "Your request is recorded."} A WISE coordinator will review it and email any status updates.</p>
+        <p>Your request is recorded. A WISE coordinator will review it and follow up by email.</p>
         {submitted.isUrgent && (
           <p className="warning">This request is marked urgent for the coordinator: {submitted.urgencyReasons.join(" ")}</p>
         )}
@@ -149,10 +137,10 @@ export function BookingForm({ initialRooms }: { initialRooms: Room[] }) {
           <h2>Pick a primary and backups</h2>
           <p className="field-help">Suggestions are based on attendance, not live availability. A coordinator confirms the actual booking.</p>
         </div>
-        <RoomSelector label="Primary room" description="Choose your best option, or enter an option that is not listed." rooms={rooms} attendees={suggestedAttendeeCount} value={input.primaryChoice} onChange={(choice) => updateChoice(0, choice)} />
+        <RoomSelector label="Primary room" description="Choose your best option, or enter an option that is not listed." rooms={initialRooms} attendees={suggestedAttendeeCount} value={input.primaryChoice} onChange={(choice) => updateChoice(0, choice)} />
         {input.alternatives.map((choice, index) => (
           <div className="alternative" key={index}>
-            <RoomSelector label={`Alternative ${index + 1}`} description="Optional fallback, in preference order." rooms={rooms} attendees={suggestedAttendeeCount} value={choice} onChange={(nextChoice) => updateChoice(index + 1, nextChoice)} />
+            <RoomSelector label={`Alternative ${index + 1}`} description="Optional fallback, in preference order." rooms={initialRooms} attendees={suggestedAttendeeCount} value={choice} onChange={(nextChoice) => updateChoice(index + 1, nextChoice)} />
             <button type="button" className="button-link" onClick={() => setInput((current) => ({ ...current, alternatives: current.alternatives.filter((_, currentIndex) => currentIndex !== index) }))}>Remove alternative</button>
           </div>
         ))}
